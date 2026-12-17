@@ -5,7 +5,7 @@ from datetime import timedelta
 class Config:
     """Base configuration"""
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    SECRET_KEY = os.environ.get('SECRET_KEY')
 
     # Session configuration
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
