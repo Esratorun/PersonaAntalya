@@ -16,6 +16,10 @@ def register():
         username = request.form.get('username')
         password = request.form.get('password')
 
+        if not email or not username or not password or len(password) < 8:
+            flash('Tüm alanları doldurun; şifre en az 8 karakter olmalı.', 'danger')
+            return redirect(url_for('auth.register'))
+
         # Veritabanında bu e-posta var mı kontrol et
         user = User.query.filter_by(email=email).first()
         if user:

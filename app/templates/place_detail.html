@@ -158,6 +158,8 @@
 </div>
 
 <script>
+    // Kullanici ve yapay zeka metni HTML olarak yorumlanmasin
+    function kacis(s) { return String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); }
     const currentItemId = "{{ item.id }}";
     const currentItemType = "{{ 'restaurant' if is_food else 'place' }}";
 
@@ -263,7 +265,7 @@
             chatHistoryBox.innerHTML += `
                 <div class="d-flex mb-4 justify-content-end">
                     <div class="bg-primary bg-opacity-10 p-3 rounded-4 shadow-sm border border-primary border-opacity-25" style="max-width: 80%; border-top-right-radius: 0 !important;">
-                        <p class="mb-0 text-dark" style="font-size: 0.95rem;">${message}</p>
+                        <p class="mb-0 text-dark" style="font-size: 0.95rem;">${kacis(message)}</p>
                     </div>
                     <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center ms-3 flex-shrink-0 shadow-sm" style="width: 45px; height: 45px;">
                         <i class="bi bi-person"></i>
@@ -307,12 +309,12 @@
                                 <i class="bi bi-robot"></i>
                             </div>
                             <div class="bg-white p-3 rounded-4 shadow-sm" style="max-width: 80%; border-top-left-radius: 0 !important;">
-                                <p class="mb-0 text-dark" style="font-size: 0.95rem; white-space: pre-wrap;">${data.reply}</p>
+                                <p class="mb-0 text-dark" style="font-size: 0.95rem; white-space: pre-wrap;">${kacis(data.reply)}</p>
                             </div>
                         </div>
                     `;
                 } else {
-                    chatHistoryBox.innerHTML += `<div class="text-danger small text-center mb-3">Bağlantı hatası: ${data.reply}</div>`;
+                    chatHistoryBox.innerHTML += `<div class="text-danger small text-center mb-3">Bağlantı hatası: ${kacis(data.reply)}</div>`;
                 }
                 chatHistoryBox.scrollTop = chatHistoryBox.scrollHeight;
             })
@@ -410,11 +412,11 @@
                             <div class="card border-0 shadow-sm rounded-4">
                                 <div class="card-body p-4">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="fw-bold mb-0"><i class="bi bi-person-circle text-secondary me-2"></i>${rev.user_name}</h6>
+                                        <h6 class="fw-bold mb-0"><i class="bi bi-person-circle text-secondary me-2"></i>${kacis(rev.user_name)}</h6>
                                         <small class="text-muted">${rev.date}</small>
                                     </div>
                                     <div class="mb-3">${starsHtml}</div>
-                                    <p class="card-text text-secondary mb-0" style="white-space: pre-wrap;">${rev.comment}</p>
+                                    <p class="card-text text-secondary mb-0" style="white-space: pre-wrap;">${kacis(rev.comment)}</p>
                                 </div>
                             </div>
                         `;

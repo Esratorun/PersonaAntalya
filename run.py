@@ -9,4 +9,6 @@ with app.app_context():
 
 if __name__ == '__main__':
     # Sunucumuzu başlatıyoruz (host='0.0.0.0' diyerek diğer cihazlardan da girilebilmesini sağladık)
-    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', host='0.0.0.0')
+    hata_ayiklama = os.environ.get('FLASK_DEBUG') == '1'
+    # Hata ayıklayıcı ağdan erişilirse uzaktan kod çalıştırmaya izin verir
+    app.run(debug=hata_ayiklama, host='127.0.0.1' if hata_ayiklama else '0.0.0.0')

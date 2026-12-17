@@ -6,6 +6,8 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 
+from app.guvenlik import koru
+
 
 db = SQLAlchemy()
 login_manager = LoginManager()
@@ -25,6 +27,9 @@ def create_app():
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///personaantalya.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+    app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
+    koru(app, giris_uclari=('/giris', '/kayit'))
 
     db.init_app(app)
     login_manager.init_app(app)

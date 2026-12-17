@@ -76,7 +76,7 @@ def get_places():
 
         return jsonify({'success': True, 'data': mekanlar_listesi})
     except Exception as e:
-        return jsonify({'success': False, 'data': [], 'error': str(e)})
+        return jsonify({'success': False, 'data': [], 'error': 'Sunucu hatası'})
 
 
 # =====================================================================
@@ -98,6 +98,10 @@ def get_item_detail(item_type, id):
 
         # 2. Chat kutusundan gelen soruyu yakalayalım (?q=...)
         user_query = request.args.get('q', '').strip()
+        # Yapay zekâya soru yalnızca giriş yapanlara (kota kötüye kullanımı)
+        if user_query and not current_user.is_authenticated:
+            return jsonify({'success': False, 'error': 'Giriş gerekli'}), 401
+        user_query = user_query[:500]
 
         # 3. Persona ve Diyet
         if current_user.is_authenticated and getattr(current_user, 'selected_persona', None):
@@ -200,7 +204,7 @@ def get_item_detail(item_type, id):
             }
         })
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': 'Sunucu hatası'})
 
 
 @api_bp.route('/restaurants', methods=['GET'])
@@ -272,7 +276,7 @@ def get_restaurants():
 
     except Exception as e:
         print(f"Restoranlar çekilirken hata: {e}")
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': 'Sunucu hatası'})
 
 
 @api_bp.route('/favorites/toggle', methods=['POST'])
@@ -308,7 +312,7 @@ def toggle_favorite():
             return jsonify({'success': True, 'status': 'added'})
 
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': 'Sunucu hatası'})
 
 
 @api_bp.route('/weather', methods=['GET'])
@@ -332,14 +336,16 @@ def get_weather():
             return jsonify({'success': False, 'error': 'Hava durumu servisine ulaşılamadı.'})
 
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': 'Sunucu hatası'})
 
 
 @api_bp.route('/weather/coords', methods=['GET'])
 def get_weather_coords():
     try:
-        lat = request.args.get('lat')
-        lon = request.args.get('lon')
+        lat = request.args.get('lat', type=float)
+        lon = request.args.get('lon', type=float)
+        if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            return jsonify({'success': False, 'error': 'Geçersiz konum'}), 400
         api_key = os.getenv("OPENWEATHER_API_KEY")
 
         url = f"http://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={api_key}&units=metric&lang=tr"
@@ -358,7 +364,7 @@ def get_weather_coords():
             return jsonify({'success': False, 'error': 'Lokasyon havası alınamadı'})
 
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': 'Sunucu hatası'})
 
 
 @api_bp.route('/reviews/add', methods=['POST'])
@@ -374,6 +380,9 @@ def add_review():
         if not all([item_type, item_id, rating]):
             return jsonify({'success': False, 'error': 'Lütfen bir puan (yıldız) seçin.'})
 
+        if int(rating) not in range(1, 6) or len(str(comment)) > 1000:
+            return jsonify({'success': False, 'error': 'Puan 1-5, yorum en fazla 1000 karakter olmalı.'}), 400
+
         new_review = Review(user_id=current_user.id, rating=int(rating), comment=comment)
 
         if item_type == 'place':
@@ -387,7 +396,7 @@ def add_review():
         return jsonify({'success': True, 'message': 'Yorumun başarıyla eklendi!'})
 
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': 'Sunucu hatası'})
 
 
 @api_bp.route('/reviews/get/<item_type>/<int:item_id>', methods=['GET'])
@@ -417,4 +426,4 @@ def get_reviews(item_type, item_id):
 
         return jsonify({'success': True, 'data': review_list})
     except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+        return jsonify({'success': False, 'error': 'Sunucu hatası'})
