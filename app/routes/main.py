@@ -140,7 +140,7 @@ def chat_with_persona(item_type, id):
     try:
         api_key_weather = os.getenv("OPENWEATHER_API_KEY")
         if api_key_weather:
-            w_url = f"http://api.openweathermap.org/data/2.5/weather?q=Antalya&appid={api_key_weather}&units=metric&lang=tr"
+            w_url = f"https://api.openweathermap.org/data/2.5/weather?q=Antalya&appid={api_key_weather}&units=metric&lang=tr"
             w_res = requests.get(w_url, timeout=3).json()
             if w_res.get('main'):
                 weather_desc = f"{round(w_res['main']['temp'])}°C ve {w_res['weather'][0]['description']}"

@@ -119,7 +119,7 @@ def get_item_detail(item_type, id):
         try:
             api_key = os.getenv("OPENWEATHER_API_KEY")
             if api_key:
-                w_url = f"http://api.openweathermap.org/data/2.5/weather?q=Antalya&appid={api_key}&units=metric&lang=tr"
+                w_url = f"https://api.openweathermap.org/data/2.5/weather?q=Antalya&appid={api_key}&units=metric&lang=tr"
                 w_res = requests.get(w_url, timeout=3).json()
                 if w_res.get('main'):
                     weather_desc = f"{round(w_res['main']['temp'])}°C ve {w_res['weather'][0]['description']}"
@@ -320,9 +320,9 @@ def get_weather():
     try:
         city = "Antalya"
         api_key = os.getenv("OPENWEATHER_API_KEY")
-        url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric&lang=tr"
+        url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric&lang=tr"
 
-        response = requests.get(url)
+        response = requests.get(url, timeout=5)
         data = response.json()
 
         if response.status_code == 200:
@@ -348,9 +348,9 @@ def get_weather_coords():
             return jsonify({'success': False, 'error': 'Geçersiz konum'}), 400
         api_key = os.getenv("OPENWEATHER_API_KEY")
 
-        url = f"http://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={api_key}&units=metric&lang=tr"
+        url = f"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={api_key}&units=metric&lang=tr"
 
-        response = requests.get(url)
+        response = requests.get(url, timeout=5)
         data = response.json()
 
         if response.status_code == 200:
